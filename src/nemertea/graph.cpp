@@ -26,6 +26,7 @@
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
+#include <sstream>
 #include <unordered_map>
 
 using json = nlohmann::json;
