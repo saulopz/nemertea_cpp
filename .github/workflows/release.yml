@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-x86_64
+          - os: windows-latest
+            name: windows-x86_64
+          - os: macos-latest
+            name: macos-arm64
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure (portable, without -march=native)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DNATIVE_OPTIMIZATION=OFF
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package
+        shell: bash
+        run: |
+          PKG="nemertea-${GITHUB_REF_NAME}-${{ matrix.name }}"
+          mkdir -p "dist/$PKG/build/bin"
+          # Multi-config generators (Visual Studio) place binaries in bin/Release
+          BIN=build/bin
+          [ -d build/bin/Release ] && BIN=build/bin/Release
+          for exe in nemertea backtracking warnsdorff; do
+            cp "$BIN/$exe"* "dist/$PKG/build/bin/"
+          done
+          # Same layout as the repository, so scripts/benchmark.py works unchanged
+          cp -r graphs scripts README.md LICENSE "dist/$PKG/"
+          cd dist
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z a "$PKG.zip" "$PKG" > /dev/null
+          else
+            tar -czf "$PKG.tar.gz" "$PKG"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
