@@ -28,12 +28,17 @@ FetchContent_MakeAvailable(nlohmann_json cxxopts)
 find_package(Threads REQUIRED)
 
 # --- 3. Cross-Platform Compilation Flags ---
+# NATIVE_OPTIMIZATION tunes the binaries for the CPU of the machine that
+# compiles them (-march=native). Keep it ON for local benchmarks; turn it
+# OFF to build binaries that run on other machines (e.g. release builds).
+option(NATIVE_OPTIMIZATION "Optimize for the CPU of the build machine (-march=native)" ON)
+
 add_library(project_configs INTERFACE)
 target_compile_options(project_configs INTERFACE
     $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:
         -O3 -Wall -Wextra -Wpedantic -Wconversion -pthread
     >
-    $<$<AND:$<NOT:$<CXX_COMPILER_ID:MSVC>>,$<NOT:$<CXX_COMPILER_ID:AppleClang>>>:
+    $<$<AND:$<BOOL:${NATIVE_OPTIMIZATION}>,$<NOT:$<CXX_COMPILER_ID:MSVC>>,$<NOT:$<CXX_COMPILER_ID:AppleClang>>>:
         -march=native
     >
     $<$<CXX_COMPILER_ID:MSVC>:
@@ -93,4 +98,19 @@ if(ENABLE_PROFILING AND APPLE)
             COMMAND dsymutil $<TARGET_FILE:${tgt}>
             COMMENT "Generating dSYM for ${tgt}")
     endforeach()
+endif()
+
+# --- 6. Tests (run with: ctest --test-dir build --output-on-failure) ---
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    enable_testing()
+    add_test(NAME graphs
+             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/check_graphs.py
+                     ${CMAKE_SOURCE_DIR}/graphs)
+    add_test(NAME solvers
+             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/check_solvers.py
+                     $<TARGET_FILE:nemertea> $<TARGET_FILE:backtracking> $<TARGET_FILE:warnsdorff>
+                     ${CMAKE_SOURCE_DIR}/graphs)
+else()
+    message(WARNING "Python 3 not found: tests disabled")
 endif()
