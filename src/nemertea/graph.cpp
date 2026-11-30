@@ -26,6 +26,7 @@
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
+#include <unordered_map>
 
 using json = nlohmann::json;
 
@@ -56,18 +57,29 @@ void Graph::Load()
         return;
     }
 
-    // Load vertices
+    // Load vertices.
+    // The algorithm uses the vertex id as an index into the adjacency matrix,
+    // so ids must be 0..n-1 without gaps. Ids in the file can be arbitrary:
+    // each vertex receives its position as internal id, and file_to_index
+    // translates the ids used by the edges.
+    std::unordered_map<uint64_t, uint64_t> file_to_index;
     if (data.contains("vertex") && data["vertex"].is_array())
     {
         for (const auto &v : data["vertex"])
         {
             if (v.contains("id") && v.contains("name") && v.contains("x") && v.contains("y"))
             {
-                uint64_t id = v["id"];
+                uint64_t file_id = v["id"];
                 std::string name = v["name"];
                 double x = v["x"];
                 double y = v["y"];
-                vertices_.push_back(new Vertex(id, name, x / 10.0, y / 10.0));
+                const uint64_t index = vertices_.size();
+                if (!file_to_index.emplace(file_id, index).second)
+                {
+                    std::cerr << "Warning: duplicate vertex id " << file_id << " ignored" << std::endl;
+                    continue;
+                }
+                vertices_.push_back(new Vertex(index, name, x / 10.0, y / 10.0));
             }
         }
     }
@@ -81,9 +93,24 @@ void Graph::Load()
         {
             if (e.contains("id") && e.contains("a") && e.contains("b") && e.contains("weight"))
             {
-                uint64_t a_id = e["a"];
-                uint64_t b_id = e["b"];
+                const uint64_t a_file = e["a"];
+                const uint64_t b_file = e["b"];
                 // int weight = e["weight"]; // Not necessary to Nemertea now
+
+                const auto a_it = file_to_index.find(a_file);
+                const auto b_it = file_to_index.find(b_file);
+                if (a_it == file_to_index.end() || b_it == file_to_index.end())
+                {
+                    std::cerr << "Warning: edge " << a_file << "-" << b_file
+                              << " references an unknown vertex, ignored" << std::endl;
+                    continue;
+                }
+                const uint64_t a_id = a_it->second;
+                const uint64_t b_id = b_it->second;
+                if (a_id == b_id || GetEdgeState(a_id, b_id) != State::NONE)
+                {
+                    continue; // ignore self-loops and duplicate edges
+                }
 
                 vertices_[a_id]->Connect(vertices_[b_id]);
                 vertices_[b_id]->Connect(vertices_[a_id]);
