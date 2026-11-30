@@ -138,7 +138,7 @@ If you wish to run a single test manually:
 
 ## 📈 Performance Results
 
-The performance of **Nemertea** was evaluated against standard Backtracking and Warnsdorff's heuristic. The results below reflect the empirical data from `benchmark_20260401_132430.csv`.
+The performance of **Nemertea** was evaluated against standard Backtracking and Warnsdorff's heuristic. The results below reflect the empirical data from `benchmark_20260401_132430.csv`, except for the rows marked with †, which come from `benchmark_20261130_121719.csv` (see *Data Corrections* below).
 
 ### 🖥️ Execution Environment
 To ensure scientific integrity and reproducibility, all benchmarks were executed in a controlled *sovereign computing environment*:
@@ -147,25 +147,32 @@ To ensure scientific integrity and reproducibility, all benchmarks were executed
 * **Processor:** 11th Gen Intel(R) Core(TM) i7-11800H (16) @ 4.60 GHz
 * **Memory:** 30.62 GiB
 
-### 📈 Key Results & Highlights (Comparative Analysis)
-The Nemertea algorithm demonstrates superior efficiency, especially where traditional heuristics fail or reach computational limits:
+### 📈 Selected Results (Comparative Analysis)
+The table below shows representative cases from the benchmark, including instances where traditional methods fail and one where Nemertea fails (*hoffman-singleton*):
 
 | Graph Instance        | Vertices | Backtracking (med) | Warnsdorff (med) | **Nemertea (med)** |
 | :---                  | :---:    | :---:              | :---:            | :---:              |
-| **hoffman-singleton** | 50       | 3,882.0 $\mu s$    | 98.0 $\mu s$     | **14.0 $\mu s$**   |
-| **watkins-snark**     | 50       | *TIMEOUT*          | 85.0 $\mu s$     | **4.0 $\mu s$**    |
+| **hoffman-singleton** | 50       | 30.0 $\mu s$ †     | 24.0 $\mu s$ †   | *NOT FOUND* (0/100) †  |
+| **watkins-snark**     | 50       | *TIMEOUT* †        | 93.0 $\mu s$ †   | **4.0 $\mu s$** †  |
 | **graph1001_hcp**     | 9,528    | *TIMEOUT*          | 57,446.5 $\mu s$ | **85.5 $\mu s$**   |
 | **att48_tsp**         | 48       | 156.0 $\mu s$      | 141.0 $\mu s$    | **22.0 $\mu s$**   |
 | **berlin52_tsp**      | 52       | 323.0 $\mu s$      | 374.5 $\mu s$    | **25.0 $\mu s$**   |
 | **rnet-58**           | 58       | *TIMEOUT*          | 219.0 $\mu s$    | **10.0 $\mu s$**   |
 
-*Note: In `graph1001_hcp`, Warnsdorff failed to find a solution (`NOT_FOUND`), while Nemertea reached its state in a fraction of the time.*
+*Note: `graph1001_hcp` belongs to the FHCP Challenge Set, whose instances are all known to be Hamiltonian. None of the three algorithms found the cycle: Backtracking timed out, and Warnsdorff and Nemertea terminated without a solution, Nemertea in a fraction of Warnsdorff's time. `watkins-snark` has no Hamiltonian cycle, so no algorithm finds one.*
 
 #### Insights from the Study:
-* **Scalability:** In the `graph1001_hcp` instance (9,528 vertices), Nemertea reached its state in only **85.5 $\mu s$**, while traditional Backtracking exceeded the 1-minute **TIMEOUT** threshold.
+* **Scalability:** In the `graph1001_hcp` instance (9,528 vertices), each Nemertea run terminates in **85.5 $\mu s$**, while traditional Backtracking exceeds the 1-minute **TIMEOUT** threshold. This reflects the low cost per run, not a solution: the cycle exists but was not found.
 * **Practical Complexity:** Data confirms that Nemertea maintains a performance profile near $O(|V| + |E|)$ in sparse instances, avoiding the exponential growth typical of exhaustive searches.
 * **Efficiency in Density:** For dense graphs (TSPLIB), Nemertea is consistently **7x to 12x faster** than the baseline. Even considering its probabilistic nature, the cumulative time for multiple runs remains orders of magnitude lower than a single backtracking session.
 
+
+### 🔧 Data Corrections (November 2026)
+Two input graphs used in the original benchmark were found to be incorrect and have been fixed:
+* `03_hoffman-singleton.json`: the edge list described a different graph (a circulant graph with 300 edges). It now contains the actual Hoffman-Singleton graph (50 vertices, 175 edges, 7-regular, girth 5).
+* `02_watkins_snark.json`: one edge was missing (74 instead of 75). It now contains the complete Watkins snark.
+
+Rows marked with † were re-measured with the corrected graphs, using the same source code and parameters on the same hardware, under Fedora 45 (Linux 7.3.6, GCC 16.2.1). Unchanged control instances (`petersen`, `frucht`, `dodecahedron`) reproduced the original medians within 1 $\mu s$. The corresponding corrections were submitted to the RITA article before publication.
 
 ## 📜 License & Scientific Attribution
 
