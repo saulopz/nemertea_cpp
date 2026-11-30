@@ -20,9 +20,11 @@ RESULTS_DIR = BASE_DIR / "results"
 TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 
 ALGOS = [
-    {"name": "backtracking", "cmd": "{exe} {graph} {dot} {timeout}"},
-    {"name": "warnsdorff", "cmd": "{exe} {graph} {dot}"},
-    {"name": "nemertea", "cmd": "{exe} --graph {graph} --depth 7", "fixed_dot": True},
+    # Arguments are kept as a list (not a single string) so that paths
+    # containing spaces or accents are passed to the executables intact.
+    {"name": "backtracking", "args": ["{graph}", "{dot}", "{timeout}"]},
+    {"name": "warnsdorff", "args": ["{graph}", "{dot}"]},
+    {"name": "nemertea", "args": ["--graph", "{graph}", "--depth", "7"], "fixed_dot": True},
 ]
 
 
@@ -100,13 +102,14 @@ def run_benchmark():
 
                 for i in range(RUNS):
                     dot_temp = RESULTS_DIR / f"temp_{algo['name']}.dot"
-                    cmd = algo["cmd"].format(
-                        exe=exe_path, graph=graph_path, dot=dot_temp, timeout=TIMEOUT_S
-                    )
+                    cmd = [str(exe_path)] + [
+                        a.format(graph=graph_path, dot=dot_temp, timeout=TIMEOUT_S)
+                        for a in algo["args"]
+                    ]
 
                     try:
                         proc = subprocess.run(
-                            cmd.split(),
+                            cmd,
                             capture_output=True,
                             text=True,
                             timeout=TIMEOUT_S + 2,
