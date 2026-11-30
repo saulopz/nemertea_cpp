@@ -20,6 +20,14 @@ This repository contains a unified environment to provide a comprehensive perfor
 | **Git** | any | To fetch `nlohmann/json` automatically |
 | **samply** | any | Optional — for CPU profiling ([install](https://github.com/mstange/samply)) |
 
+## 📦 Prebuilt Binaries
+
+Ready-to-use packages for Linux (x86_64), Windows (x86_64) and macOS (Apple Silicon) are available on the [Releases](https://github.com/saulopz/nemertea_cpp/releases) page. Each package keeps the repository layout (`build/bin`, `graphs`, `scripts`), so the benchmark runs directly from the extracted folder:
+```bash
+python3 scripts/benchmark.py 10 60
+```
+These binaries are built without `-march=native`, so they run on any machine of the same architecture, but they can be slightly slower. For performance measurements, build from source (see below).
+
 ## 🚀 Build Instructions
 
 The project uses a unified CMake structure. All executables are placed in `build/bin`.
@@ -36,6 +44,26 @@ cmake -B build
 cmake --build build --config Release
 ```
 
+
+### Native vs. portable builds
+By default, with GCC or Clang (typically on Linux), the binaries are optimized for the CPU of the machine that compiles them (`-march=native`); this flag is not applied with Apple Clang or MSVC. This is the configuration used for the benchmarks in the article, and it is the recommended one for performance measurements. To build binaries that run on other machines, turn it off:
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DNATIVE_OPTIMIZATION=OFF
+```
+
+## ✅ Tests
+
+After building, run:
+```bash
+ctest --test-dir build --output-on-failure
+```
+On Windows, add `-C Release`. The tests require Python 3 and check that:
+- every benchmark graph matches its known properties (vertices, edges, degrees and girth);
+- every Hamiltonian cycle reported by a solver is valid;
+- no solver reports a cycle in a non-Hamiltonian graph;
+- Nemertea loads graphs whose vertex ids are not `0..n-1`.
+
+They also run automatically on Linux, Windows and macOS for every push (GitHub Actions).
 
 ## 📊 Benchmarking
 
