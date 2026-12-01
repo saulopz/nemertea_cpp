@@ -22,12 +22,15 @@
 // ============================================================================
 
 #include "graph.hpp"
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include <sstream>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 using json = nlohmann::json;
 
@@ -39,7 +42,7 @@ Vertex *Graph::GetRandomVertex()
     return vertices_[random_index];
 }
 
-void Graph::Load()
+void Graph::Load(bool shuffle_edges)
 {
     std::ifstream file(filename_);
     if (!file.is_open())
@@ -87,7 +90,11 @@ void Graph::Load()
     vector_size_ = vertices_.size();
     adj_.assign(vector_size_ * vector_size_, State::NONE);
 
-    // Load edges
+    // Load edges. They are first collected and, if requested, shuffled
+    // before being connected: the order of the edges defines the order of
+    // each vertex's adjacency list, which is the order in which the
+    // Proboscis examines neighbors.
+    std::vector<std::pair<uint64_t, uint64_t>> edges;
     if (data.contains("edge") && data["edge"].is_array())
     {
         for (const auto &e : data["edge"])
@@ -106,18 +113,25 @@ void Graph::Load()
                               << " references an unknown vertex, ignored" << std::endl;
                     continue;
                 }
-                const uint64_t a_id = a_it->second;
-                const uint64_t b_id = b_it->second;
-                if (a_id == b_id || GetEdgeState(a_id, b_id) != State::NONE)
-                {
-                    continue; // ignore self-loops and duplicate edges
-                }
-
-                vertices_[a_id]->Connect(vertices_[b_id]);
-                vertices_[b_id]->Connect(vertices_[a_id]);
-                SetEdgeState(a_id, b_id, State::INACTIVE);
+                edges.emplace_back(a_it->second, b_it->second);
             }
         }
+    }
+
+    if (shuffle_edges)
+    {
+        std::shuffle(edges.begin(), edges.end(), random_engine_);
+    }
+
+    for (const auto &[a_id, b_id] : edges)
+    {
+        if (a_id == b_id || GetEdgeState(a_id, b_id) != State::NONE)
+        {
+            continue; // ignore self-loops and duplicate edges
+        }
+        vertices_[a_id]->Connect(vertices_[b_id]);
+        vertices_[b_id]->Connect(vertices_[a_id]);
+        SetEdgeState(a_id, b_id, State::INACTIVE);
     }
 
     if (!vertices_.empty())

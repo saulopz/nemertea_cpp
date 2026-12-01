@@ -8,6 +8,8 @@ Usage: check_solvers.py <nemertea> <backtracking> <warnsdorff> [graphs_dir]
 - No solver may report a cycle in a graph that has none.
 - The exact solver (Backtracking) must find a cycle when one exists.
 - Nemertea must load graphs whose vertex ids are not 0..n-1.
+- With --shuffle, every reported cycle must still be valid, and Nemertea
+  must solve hoffman-singleton (about 0.7% of runs) within 3000 runs.
 """
 import json
 import re
@@ -71,27 +73,39 @@ def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True, timeout=120).stdout
 
 
-def check_nemertea(exe, graph, tmp, hamiltonian):
+def check_nemertea(exe, graph, tmp, hamiltonian, extra_args=(), runs=NEMERTEA_RUNS,
+                   need_solution=False):
+    """Run Nemertea `runs` times and validate every reported cycle.
+
+    With need_solution=True, stop at the first solution and fail if none
+    is found within `runs` runs.
+    """
     work = Path(tmp) / graph.name
     if graph.resolve() != work.resolve():
         shutil.copy(graph, work)        # Nemertea writes the .dot next to the input
     order, edges = load(work)
-    solved = 0
-    for _ in range(NEMERTEA_RUNS):
-        out = run([exe, "--graph", str(work), "--depth", "7"])
+    label = " ".join(["nemertea", *extra_args])
+    solved = done = 0
+    for _ in range(runs):
+        out = run([exe, "--graph", str(work), "--depth", "7", *extra_args])
+        done += 1
         if "=> SOLVED" in out:
             solved += 1
             # Nemertea numbers vertices by their position in the file
             cycle = black_edges(work.with_suffix(".dot"), to_file_id=dict(enumerate(order)))
             if not is_hamiltonian_cycle(cycle, order, edges):
-                fail(f"nemertea reported an invalid cycle on {graph.name}")
+                fail(f"{label} reported an invalid cycle on {graph.name}")
                 return
+            if need_solution:
+                break
         elif "INCONCLUSIVE" not in out:
-            fail(f"nemertea gave an unexpected output on {graph.name}: {out.strip()[:80]}")
+            fail(f"{label} gave an unexpected output on {graph.name}: {out.strip()[:80]}")
             return
     if not hamiltonian and solved:
-        fail(f"nemertea reported a cycle on non-Hamiltonian {graph.name}")
-    print(f"ok   nemertea     {graph.name}: solved {solved}/{NEMERTEA_RUNS}")
+        fail(f"{label} reported a cycle on non-Hamiltonian {graph.name}")
+    if need_solution and not solved:
+        fail(f"{label} found no cycle on {graph.name} in {runs} runs")
+    print(f"ok   {label:22} {graph.name}: solved {solved}/{done}")
 
 
 def check_baseline(name, exe, graph, tmp, hamiltonian, exact):
@@ -107,7 +121,7 @@ def check_baseline(name, exe, graph, tmp, hamiltonian, exact):
             fail(f"{name} reported an invalid cycle on {graph.name}")
     elif exact and hamiltonian:
         fail(f"{name} did not find the cycle on {graph.name}")
-    print(f"ok   {name:12} {graph.name}: {'found' if found else 'not found'}")
+    print(f"ok   {name:22} {graph.name}: {'found' if found else 'not found'}")
 
 
 def make_gapped_copy(src, dst):
@@ -141,6 +155,12 @@ def main():
         gapped = Path(tmp) / "dodecahedron_gapped_ids.json"
         make_gapped_copy(graph_dir / "03_dodecahedron.json", gapped)
         check_nemertea(nemertea, gapped, tmp, True)
+
+        # --shuffle: cycles stay valid, and the order-sensitive case gets solved
+        for graph, ham in cases:
+            check_nemertea(nemertea, graph, tmp, ham, extra_args=("--shuffle",))
+        check_nemertea(nemertea, graph_dir / "03_hoffman-singleton.json", tmp, True,
+                       extra_args=("--shuffle",), runs=3000, need_solution=True)
 
     print(f"\n{'FAILED' if failures else 'all checks passed'}")
     return 1 if failures else 0

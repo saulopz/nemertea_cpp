@@ -147,11 +147,16 @@ The suite accepts graphs in JSON format (compatible with [Grafuria](https://code
 If you wish to run a single test manually:
 ```bash
 # Nemertea
-./build/bin/nemertea --graph graphs/02_hypercube4d.json --depth 7
+./build/bin/nemertea --graph graphs/03_hypercube4d.json --depth 7
+
+# Nemertea, exploring neighbors in a different order on each run
+./build/bin/nemertea --graph graphs/03_hypercube4d.json --depth 7 --shuffle
 
 # Backtracking / Warnsdorff
-./build/bin/backtracking graphs/02_hypercube4d.json output.dot 60
+./build/bin/backtracking graphs/03_hypercube4d.json output.dot 60
 ```
+
+By default, Nemertea examines neighbors in the order in which the edges appear in the file, so its only random choice is the starting vertex. With `--shuffle`, the edge order is randomized on load, and each run also explores neighbors in a different order. This matters in graphs where some orders are unfavorable: on `hoffman-singleton`, Nemertea finds no cycle with the file order (0 of 10,000 runs), but about 0.7% of runs succeed with `--shuffle`. The results reported in the article use the default (file order).
 
 ## Example Graphs
 

@@ -78,8 +78,13 @@ class Graph
      * Loads the graph from the specified a json file. This method reads the graph
      * data from the file, initializes the vertices and the adjacency matrix based
      * on the graph structure defined in the file.
+     *
+     * If shuffle_edges is true, the edges are connected in a random order,
+     * so each vertex's adjacency list (the order in which the Proboscis
+     * examines neighbors) changes from run to run. If false, the order of
+     * the file is kept, which makes the exploration order reproducible.
      */
-    void Load();
+    void Load(bool shuffle_edges = false);
 
     /**
      * Saves the graph to dot format. This method outputs the graph structure in a

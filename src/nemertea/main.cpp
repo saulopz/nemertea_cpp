@@ -55,11 +55,14 @@ int main(const int argc, char *argv[])
          cxxopts::value<int>()->default_value("5"))                //
         ("t,type", "Operation type (cycle, path. Default: cycle)", //
          cxxopts::value<std::string>()->default_value("cycle"))    //
+        ("s,shuffle", "Shuffle the edge order on load, so each "    //
+         "run explores neighbors in a different order")             //
         ("h,help", "Show this help message");
 
     std::string fname = "";
     size_t max_depth = 5;
     std::string type = "cycle";
+    bool shuffle = false;
 
     try
     {
@@ -74,6 +77,7 @@ int main(const int argc, char *argv[])
         fname = result["graph"].as<std::string>();
         max_depth = static_cast<size_t>(result["depth"].as<int>());
         type = result["type"].as<std::string>();
+        shuffle = result.count("shuffle") > 0;
     }
     catch (const std::exception &e)
     {
@@ -93,7 +97,7 @@ int main(const int argc, char *argv[])
     // Running program -------------------------------------------
 
     auto graph = std::make_unique<Graph>(fname);
-    graph->Load();
+    graph->Load(shuffle);
     const size_t vertex_count = graph->GetVertexCount();
 
     using std::chrono::duration_cast;
