@@ -1,8 +1,46 @@
 # Nemertea: Territorial Expansion-Based Algorithm for the Hamiltonian Cycle Problem
 
+[![DOI](https://img.shields.io/badge/DOI-10.22456%2F2175--2745.154973-blue)](https://doi.org/10.22456/2175-2745.154973)
+[![Published in RITA](https://img.shields.io/badge/Published%20in-RITA%20v33%20n5%20(2026)-success)](https://seer.ufrgs.br/index.php/rita/article/view/154973)
+[![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-green)](LICENSE)
+
 Nemertea is a C++23 suite designed to solve and benchmark the **Hamiltonian Cycle Problem (HCP)**. Performance is also compared with classic approaches such as Backtracking and Warnsdorff's heuristic.
 
 ![Dodecahedron Graph with Hamiltonian Cycle](images/dodecahedron.png)
+
+## 📄 Publication
+
+This algorithm is described in a peer-reviewed article published under the
+Diamond Open Access model in the *Revista de Informática Teórica e Aplicada*
+(RITA), Institute of Informatics, UFRGS, Brazil.
+
+- **Read the paper:** https://seer.ufrgs.br/index.php/rita/article/view/154973
+- **DOI:** [10.22456/2175-2745.154973](https://doi.org/10.22456/2175-2745.154973)
+
+### How to Cite
+
+**ABNT**
+
+> POPOV ZAMBIASI, S. Nemertea: A Territorial Expansion-Based Algorithm for the
+> Hamiltonian Cycle Problem. **Revista de Informática Teórica e Aplicada**,
+> Porto Alegre, v. 33, n. 5, p. 23–35, 2026. DOI: 10.22456/2175-2745.154973.
+
+**BibTeX**
+
+```bibtex
+@article{popovzambiasi2026nemertea,
+  author    = {Popov Zambiasi, Saulo},
+  title     = {Nemertea: A Territorial Expansion-Based Algorithm for the Hamiltonian Cycle Problem},
+  journal   = {Revista de Inform{\'a}tica Te{\'o}rica e Aplicada (RITA)},
+  volume    = {33},
+  number    = {5},
+  pages     = {23--35},
+  year      = {2026},
+  doi       = {10.22456/2175-2745.154973},
+  issn      = {2175-2745},
+  publisher = {Universidade Federal do Rio Grande do Sul}
+}
+```
 
 ## 🧬 Algorithm Suite
 This repository contains a unified environment to provide a comprehensive performance analysis:
@@ -204,16 +242,27 @@ Rows marked with † were re-measured with the corrected graphs, using the same 
 ## 📜 License & Scientific Attribution
 
 This project is licensed under the MIT License. See the LICENSE file for details.
+The accompanying article is published under the Creative Commons license stated on the [article page](https://seer.ufrgs.br/index.php/rita/article/view/154973).
 
 Scientific Integrity & Intellectual Property:
 
 - **Algorithm Registration:** The Nemertea algorithm and its implementation are officially registered with the Brazilian National Institute of Industrial Property (INPI) under registration numbers BR512025005332-0 (v1.0) and BR512026002289-4 (v1.1).
-- **Peer-Review Status:** This repository provides the source code and benchmarking suite associated with the manuscript accepted for publication in *Revista de Informática Teórica e Aplicada* (RITA).
-- **Citation:** If you use this software for research purposes, please cite the associated work (citation details will be updated upon final publication).
+- **Peer-Review Status:** This repository provides the source code and benchmarking suite associated with the manuscript published in *Revista de Informática Teórica e Aplicada* (RITA), v. 33, n. 5, p. 23–35, 2026 (DOI: 10.22456/2175-2745.154973).
+- **Citation:** If you use this software for research purposes, please cite the associated article (see the **Publication** section at the top).
 
 **Contact:** **Saulo Popov Zambiasi** (saulopz@gmail.com)
 
 Professor and Researcher
+
+## 🤖 Use of AI
+
+*(As declared in the published article.)* Generative artificial intelligence
+tools (Anthropic's Claude and Google's Gemini) were used exclusively as support
+for grammatical review, refinement of academic style in the English language,
+and verification of the notational consistency of the mathematical
+formalization. All logical architecture, the conception of the algorithm in
+C++, the design of the experiments, and the theoretical conclusions are the
+full and exclusive intellectual authorship of the researcher.
 
 ## Acknowledgments (GitHub Version)
 
