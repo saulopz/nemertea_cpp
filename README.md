@@ -242,7 +242,7 @@ Rows marked with † were re-measured with the corrected graphs, using the same 
 ## 📜 License & Scientific Attribution
 
 This project is licensed under the MIT License. See the LICENSE file for details.
-The accompanying article is published under the Creative Commons license stated on the [article page](https://seer.ufrgs.br/index.php/rita/article/view/154973).
+The accompanying article is published under the Creative Commons license stated on the [article page](https://seer.ufrgs.br/index.php/rita/article/view/154973). A copy of the published PDF is included in [`paper/`](paper/), covered by that article license, not the MIT License.
 
 Scientific Integrity & Intellectual Property:
 
