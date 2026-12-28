@@ -79,7 +79,7 @@ public:
      * initialized to nullptr, and the generation counter is initialized to 0.
      * @param graph The graph on which the algorithm will operate.
      */
-    Proboscis(Graph *graph) : graph_(graph), root_(nullptr) {};
+    Proboscis(Graph *graph) : graph_(graph), root_(nullptr), generation_(0) {};
 
     /**
      * Executes the Nemertea BFS algorithm to find the shortest path from the

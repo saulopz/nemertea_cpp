@@ -51,8 +51,9 @@ int main(const int argc, char *argv[])
     options.add_options()                                          //
         ("g,graph", "Graph file (.json)",                          //
          cxxopts::value<std::string>()->default_value(""))         //
-        ("d,depth", "Max depth (between 3 and 20, default 5)",     //
-         cxxopts::value<int>()->default_value("5"))                //
+        ("d,depth", "Max depth (between 3 and 20, default 7, "     //
+         "as in the article)",                                     //
+         cxxopts::value<int>()->default_value("7"))                //
         ("t,type", "Operation type (cycle, path. Default: cycle)", //
          cxxopts::value<std::string>()->default_value("cycle"))    //
         ("s,shuffle", "Shuffle the edge order on load, so each "    //
@@ -60,7 +61,7 @@ int main(const int argc, char *argv[])
         ("h,help", "Show this help message");
 
     std::string fname = "";
-    size_t max_depth = 5;
+    size_t max_depth = 7;
     std::string type = "cycle";
     bool shuffle = false;
 

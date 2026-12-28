@@ -196,6 +196,8 @@ If you wish to run a single test manually:
 
 By default, Nemertea examines neighbors in the order in which the edges appear in the file, so its only random choice is the starting vertex. With `--shuffle`, the edge order is randomized on load, and each run also explores neighbors in a different order. This matters in graphs where some orders are unfavorable: on `hoffman-singleton`, Nemertea finds no cycle with the file order (0 of 10,000 runs), but about 0.7% of runs succeed with `--shuffle`. The results reported in the article use the default (file order).
 
+The default search depth is 7, the value used in the article (`scripts/benchmark.py`). Up to v1.2.0 the default was 5: with it, Nemertea cannot close its first region in graphs whose shortest cycle has more than 5 edges, such as `desargues` (girth 6), so runs without `--depth 7` did not reproduce the article.
+
 ## Example Graphs
 
 ![RNET-58 Graph with Hamiltonian Cycle](images/rnet-58.png)
@@ -263,6 +265,8 @@ and verification of the notational consistency of the mathematical
 formalization. All logical architecture, the conception of the algorithm in
 C++, the design of the experiments, and the theoretical conclusions are the
 full and exclusive intellectual authorship of the researcher.
+
+After publication, the maintenance of this repository (tests, continuous integration and bug fixes, such as the uninitialized search counter and the default depth fixed in v1.2.1) also used Claude (Anthropic), with every change reviewed and tested by the author.
 
 ## Acknowledgments (GitHub Version)
 
